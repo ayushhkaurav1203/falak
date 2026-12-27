@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Falak, dost banogi?</title>
+<meta name="claude:search" content="A playful Hinglish page asking Falak to be friends. Tap an envelope to open it on a starry night sky, then answer yes or no; yes sets off star fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(160deg,#140b34,#14366b 55%,#0f7c86) fixed #140b34;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;display:grid;place-items:center;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.moon{position:fixed;top:7%;right:10%;width:70px;height:70px;border-radius:50%;box-shadow:-16px 12px 0 #ffe9a8;transform:rotate(-10deg);filter:drop-shadow(0 0 18px #ffe9a8)}
+#env{position:relative;width:240px;height:160px;border:0;padding:0;background:#ffc933;border-radius:12px;cursor:pointer;animation:float 3s ease-in-out infinite;box-shadow:0 0 60px #35d0c599}
+#env:before{content:"";position:absolute;inset:0 0 auto;height:95px;background:#ffdd75;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s}
+#env span{position:absolute;left:92px;top:62px;font-size:44px;line-height:1;color:#14366b;animation:beat 1.2s infinite}
+#env.open:before{transform:scaleY(-1)}
+#env.open{animation:away .5s .5s forwards}
+#hint{font-size:1.3rem;margin-top:30px}
+main{position:relative;width:min(90vw,440px);padding:34px 20px;border-radius:32px;background:#ffffff1a;border:1px solid #ffffff40;backdrop-filter:blur(14px);animation:pop .8s cubic-bezier(.2,1.5,.4,1) both}
+[hidden]{display:none!important}
+.heart{font-size:90px;line-height:1;color:#35d0c5;text-shadow:0 0 35px #35d0c5;animation:beat 1.2s infinite}
+h1{font-size:clamp(2.2rem,10vw,3.3rem);line-height:1.1;margin:8px 0}
+h1 b{display:inline-block;animation:rise .7s cubic-bezier(.2,1.6,.4,1) both}
+p{font-size:1.2rem;min-height:3.2em;color:#d6f6ff}
+.btns{display:flex;gap:14px;justify-content:center}
+.btns button{font:800 1.2rem "Baloo 2",system-ui,sans-serif;border:2px solid #fff;border-radius:40px;padding:11px 28px;background:transparent;color:#fff;cursor:pointer;transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.btns #yes{border:0;background:linear-gradient(90deg,#0d9488,#2563eb);animation:glow 1.5s infinite}
+button:focus-visible{outline:3px solid #ffe9a8;outline-offset:4px}
+@keyframes float{50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes beat{15%,45%{transform:scale(1.15)}30%{transform:scale(1)}}
+@keyframes away{to{transform:scale(1.8);opacity:0}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes rise{from{transform:translateY(30px) scale(.5);opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 28px 6px #35d0c5}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<div id="intro"><button id="env" aria-label="Lifafa kholo"><span>★</span></button><div id="hint">Falak, tumhare liye kuch hai. Lifafa kholo.</div></div>
+<main id="m" hidden>
+  <div class="heart" aria-hidden="true">🤝</div>
+  <h1 id="t"></h1>
+  <p id="s" aria-live="polite"></p>
+  <div class="btns" id="b"><button id="yes">Haan, banungi</button><button id="no">I don't know</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),R=Math.random;
+const title=s=>$("t").innerHTML=s.split(" ").map((w,i)=>`<b style="animation-delay:${i*.12}s">${w}</b>`).join(" ");
+$("env").onclick=()=>{$("env").classList.add("open");setTimeout(()=>{$("intro").hidden=true;$("m").hidden=false;title("Falak, kya tum meri dost banogi?")},1000)};
+let n=0;
+$("no").onclick=()=>{
+  if(n<5){
+    const [dx,dy]=[[-40,70],[20,-70],[-110,60],[0,-110],[-60,80]][n++];
+    $("no").style.transform=`translate(${dx}px,${dy}px) rotate(${n%2?-12:12}deg)`;
+    $("s").textContent="Pakdo mujhe! 😄";
+  }else{$("no").style.transform="";$("s").textContent="Koi jaldi nahi, aaram se soch kar batana. 🙂"}
+};
+const c=$("c"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let parts=[];
+const fit=()=>{c.width=innerWidth;c.height=innerHeight};fit();onresize=fit;
+const stars=Array.from({length:80},()=>[R(),R(),R()*1.6+.4,R()*6]);
+function burst(px,py){for(let i=0;i<60;i++){const a=R()*6.28,v=2+R()*6;parts.push({x:px,y:py,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,col:["#35d0c5","#ffe9a8","#6ee7e0","#fff"][i%4]})}}
+function draw(t){
+  x.clearRect(0,0,c.width,c.height);
+  x.fillStyle="#fff";
+  for(const s of stars){x.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+s[3]));x.fillRect(s[0]*c.width,s[1]*c.height,s[2],s[2])}
+  if(!still&&R()<.04)parts.push({x:R()*c.width,y:c.height+20,u:0,v:-1.2,l:1.6,col:"#8ff0e8",up:1});
+  x.font="22px serif";
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){p.x+=p.u+(p.up?Math.sin(t/500+p.y/60):0);p.y+=p.v;if(!p.up)p.v+=.08;p.l-=p.up?.003:.012;x.globalAlpha=Math.max(0,Math.min(1,p.l));x.fillStyle=p.col;x.fillText("✦",p.x,p.y)}
+  x.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+$("yes").onclick=()=>{
+  title("Yay! Ab hum dost hain");$("s").textContent="Shukriya Falak. Pehli treat meri taraf se!";$("b").hidden=true;
+  if(!still)for(let i=0;i<7;i++)setTimeout(()=>burst(R()*c.width,R()*c.height*.6),i*350);
+};
+</script>
+</body>
+</html>
